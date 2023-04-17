@@ -175,6 +175,27 @@ func cutCmd(s, cmd string) (string, bool) {
 }
 
 func main() {
+	var keymap *xkb.Keymap
+	{
+		names := &xkb.RuleNames{
+			Rules: "",
+			Model: "",
+			Layout: os.Getenv("DOTOOL_XKB_LAYOUT"),
+			Variant: os.Getenv("DOTOOL_XKB_VARIANT"),
+			Options: "",
+		}
+
+		ctx := xkb.ContextNew(xkb.ContextNoFlags)
+		defer xkb.ContextUnref(ctx)
+
+		keymap = ctx.KeymapNewFromNames(names, xkb.KeymapCompileNoFlags)
+		defer xkb.KeymapUnref(keymap)
+
+		if keymap == nil {
+			fatal("failed to compile keymap")
+		}
+	}
+
 	{
 		optset := opt.NewOptionSet()
 
@@ -186,15 +207,28 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-// 			for i := 1; i < 249; i++ {
-// 				for name, code := range LinuxKeys {
-// 					if code == i {
-// 						fmt.Printf("%s %d\n", name, code)
-// 						break
-// 					}
-// 				}
-// 			}
-// 			os.Exit(0)
+			var names [512]string
+			for n, k := range LinuxKeys {
+				code, shift := keycodeAndShift(keymap, k.XSym)
+				if code != 0 {
+					if shift {
+						names[code*2 + 1] = n
+					} else {
+						names[code*2] = n
+					}
+				}
+			}
+			for i := 0; i < len(names); i += 2 {
+				s := names[i]
+				if names[i+1] != "" {
+					s += " " + names[i+1]
+				}
+				if s != "" {
+					s += " " + fmt.Sprint(i)
+					fmt.Println(s)
+				}
+			}
+			os.Exit(0)
 			panic("unreachable")
 		})
 
@@ -233,27 +267,6 @@ func main() {
 		}
 		if len(optset.Args()) > 0 {
 			fatal("there should be no arguments, commands are read from stdin")
-		}
-	}
-
-	var keymap *xkb.Keymap
-	{
-		names := &xkb.RuleNames{
-			Rules: "",
-			Model: "",
-			Layout: os.Getenv("DOTOOL_XKB_LAYOUT"),
-			Variant: os.Getenv("DOTOOL_XKB_VARIANT"),
-			Options: "",
-		}
-
-		ctx := xkb.ContextNew(xkb.ContextNoFlags)
-		defer xkb.ContextUnref(ctx)
-
-		keymap = ctx.KeymapNewFromNames(names, xkb.KeymapCompileNoFlags)
-		defer xkb.KeymapUnref(keymap)
-
-		if keymap == nil {
-			fatal("failed to compile keymap")
 		}
 	}
 
