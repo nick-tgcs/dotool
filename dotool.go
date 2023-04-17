@@ -116,17 +116,17 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		if len(k[2:]) != 1 {
 			k = strings.ToLower(k)
 		}
-		key, ok := XKeys[k[2:]]
+		sym, ok := XKeys[k[2:]]
 		if !ok {
 			return c, errors.New("unknown X11 key: " + k[2:])
 		}
-		c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
+		c.Key, c.Shift = keycodeAndShift(keymap, sym)
 	} else {
-		key, ok := LinuxKeys[strings.ToLower(k)]
+		sym, ok := LinuxKeys[strings.ToLower(k)]
 		if !ok {
 			return c, errors.New("unknown key: " + k)
 		}
-		c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
+		c.Key, c.Shift = keycodeAndShift(keymap, sym)
 		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
 			c.Shift = true
 		}
@@ -167,10 +167,10 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 }
 
 
-func listKeys(keymap *xkb.Keymap, keys map[string]Key) {
+func listKeys(keymap *xkb.Keymap, keys map[string]uint32) {
 	var names [512]string
-	for n, k := range keys {
-		code, shift := keycodeAndShift(keymap, k.XSym)
+	for n, sym := range keys {
+		code, shift := keycodeAndShift(keymap, sym)
 		if code != 0 {
 			if shift {
 				names[code*2 + 1] = n
