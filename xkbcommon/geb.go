@@ -1,0 +1,84 @@
+package xkbcommon
+
+/*
+#cgo pkg-config: xkbcommon
+#cgo LDFLAGS: -ldl
+
+#include <xkbcommon/xkbcommon-compose.h>
+#include <xkbcommon/xkbcommon.h>
+*/
+import "C"
+
+func Utf32ToKeysym(ucs uint32) uint32 {
+	return uint32(C.xkb_utf32_to_keysym(C.uint(ucs)))
+}
+
+func (state *State) KeyGetLayout(key uint32) uint32 {
+	return uint32(C.xkb_state_key_get_layout(state.st, C.uint(key)))
+}
+
+// func (keymap *Keymap) KeyGetSym(key, layout, level uint32) (symOut uint32, ok bool) {
+// 	var data *C.uint
+// 	if 0 != uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), C.uint(layout), C.uint(level), &data)) {
+// 		if data == nil {
+// 			return KeyNoSymbol, false
+// 		}
+// 		return uint32(*data), true
+// 	}
+// 	return KeyNoSymbol, false
+// }
+func (keymap *Keymap) KeyGetSym(key, level uint32) uint32 {
+	var data *C.uint
+	if uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), 0, C.uint(level), &data)) != 0{
+		if data == nil {
+			return KeyNoSymbol
+		}
+		return uint32(*data)
+	}
+	return KeyNoSymbol
+}
+
+func (keymap *Keymap) MinKeycode() uint32 {
+	return uint32(C.xkb_keymap_min_keycode(keymap.km))
+}
+
+func (keymap *Keymap) MaxKeycode() uint32 {
+	return uint32(C.xkb_keymap_max_keycode(keymap.km))
+}
+
+
+
+
+type KeymapCompileFlags int
+
+const (
+	KeymapCompileNoFlags KeymapCompileFlags = C.XKB_KEYMAP_COMPILE_NO_FLAGS
+)
+
+type RuleNames struct {
+	Rules   string
+	Model   string
+	Layout  string
+	Variant string
+	Options string
+}
+
+func (rn *RuleNames) toC() *C.struct_xkb_rule_names {
+	if rn == nil {
+		return nil
+	}
+
+	return &C.struct_xkb_rule_names{
+		rules:   C.CString(rn.Rules),
+		model:   C.CString(rn.Model),
+		layout:  C.CString(rn.Layout),
+		variant: C.CString(rn.Variant),
+		options: C.CString(rn.Options),
+	}
+}
+
+// func (ctx *Context) NewKeymapFromNames(rules *RuleNames, flags KeymapCompileFlags) Keymap {
+func (ctx *Context) KeymapNewFromNames(rules *RuleNames, flags KeymapCompileFlags) *Keymap {
+	km := C.xkb_keymap_new_from_names(ctx.cx, rules.toC(), C.enum_xkb_keymap_compile_flags(flags))
+	return &Keymap{km}
+}

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	xkb "git.sr.ht/~geb/dotool/xkbcommon"
 )
 
 var Version string
@@ -86,7 +87,7 @@ type Chord struct {
 	Key int
 }
 
-func parseChord(chord string) (Chord, error) {
+func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 	var c Chord
 	keys := strings.Split(chord, "+")
 	for i := 0; i < len(keys) - 1; i++ {
@@ -112,25 +113,25 @@ func parseChord(chord string) (Chord, error) {
 		}
 		c.Key = code
 	} else if strings.HasPrefix(k, "x:") {
-		if code, ok := xKeysShifted[strings.ToLower(k[2:])]; ok {
+		if key, ok := XShiftKeys[strings.ToLower(k[2:])]; ok {
 			if len(k[2:]) > 1 || unicode.IsUpper(rune(k[2])) {
 				c.Shift = true
 			}
-			c.Key = code
-		} else if code, ok := xKeysNormal[strings.ToLower(k[2:])]; ok {
-			c.Key = code
+			c.Key, _ = keycodeAndShift(keymap, key.XSym)
+		} else if key, ok := XPlainKeys[strings.ToLower(k[2:])]; ok {
+			c.Key, _ = keycodeAndShift(keymap, key.XSym)
 		} else {
 			return c, errors.New("unknown X11 key: " + k[2:])
 		}
 	} else {
-		code, ok := linuxKeys[strings.ToLower(k)]
+		key, ok := LinuxKeys[strings.ToLower(k)]
 		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
 			c.Shift = true
 		}
 		if !ok {
 			return c, errors.New("unknown key: " + k)
 		}
-		c.Key = code
+		c.Key, _ = keycodeAndShift(keymap, key.XSym)
 	}
 	return c, nil
 }
@@ -187,38 +188,38 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-			for i := 1; i < 249; i++ {
-				for name, code := range linuxKeys {
-					if code == i {
-						fmt.Printf("%s %d\n", name, code)
-						break
-					}
-				}
-			}
-			os.Exit(0)
+// 			for i := 1; i < 249; i++ {
+// 				for name, code := range LinuxKeys {
+// 					if code == i {
+// 						fmt.Printf("%s %d\n", name, code)
+// 						break
+// 					}
+// 				}
+// 			}
+// 			os.Exit(0)
 			panic("unreachable")
 		})
 
 		optset.BoolFunc("list-x-keys", func(bool) error {
-			for i := 1; i < 249; i++ {
-				for name, code := range xKeysNormal {
-					if code == i {
-						fmt.Print(name)
-						for name, code := range xKeysShifted {
-							if code == i {
-								if len(name) == 1 {
-									name = strings.ToUpper(name)
-								}
-								fmt.Printf(" %s", name)
-								break
-							}
-						}
-						fmt.Printf(" %d\n", code)
-						break
-					}
-				}
-			}
-			os.Exit(0)
+// 			for i := 1; i < 249; i++ {
+// 				for name, code := range XPlainKeys {
+// 					if code == i {
+// 						fmt.Print(name)
+// 						for name, code := range XShiftKeys {
+// 							if code == i {
+// 								if len(name) == 1 {
+// 									name = strings.ToUpper(name)
+// 								}
+// 								fmt.Printf(" %s", name)
+// 								break
+// 							}
+// 						}
+// 						fmt.Printf(" %d\n", code)
+// 						break
+// 					}
+// 				}
+// 			}
+// 			os.Exit(0)
 			panic("unreachable")
 		})
 
@@ -234,6 +235,29 @@ func main() {
 		}
 		if len(optset.Args()) > 0 {
 			fatal("there should be no arguments, commands are read from stdin")
+		}
+	}
+
+	var keymap *xkb.Keymap
+	{
+		names := &xkb.RuleNames{
+			Rules: "",
+			Model: "",
+			Layout: os.Getenv("DOTOOL_XKB_LAYOUT"),
+			Variant: os.Getenv("DOTOOL_XKB_VARIANT"),
+			Options: "",
+		}
+
+		ctx := xkb.ContextNew(xkb.ContextNoFlags)
+		defer xkb.ContextUnref(ctx)
+
+		keymap = ctx.KeymapNewFromNames(names, xkb.KeymapCompileNoFlags)
+		defer xkb.KeymapUnref(keymap)
+
+		if keymap == nil {
+			// TODO
+			println("failed to compile keymap")
+			return
 		}
 	}
 
@@ -269,7 +293,7 @@ func main() {
 		}
 		if s, ok := cutCmd(text, "key"); ok {
 			for _, field := range strings.Fields(s) {
-				if chord, err := parseChord(field); err == nil {
+				if chord, err := parseChord(keymap, field); err == nil {
 					chord.KeyDown(keyboard)
 					time.Sleep(keyhold)
 					chord.KeyUp(keyboard)
@@ -280,7 +304,7 @@ func main() {
 			}
 		} else if s, ok := cutCmd(text, "keydown"); ok {
 			for _, field := range strings.Fields(s) {
-				if chord, err := parseChord(field); err == nil {
+				if chord, err := parseChord(keymap, field); err == nil {
 					chord.KeyDown(keyboard)
 				} else {
 					warn(err.Error())
@@ -289,7 +313,7 @@ func main() {
 			}
 		} else if s, ok := cutCmd(text, "keyup"); ok {
 			for _, field := range strings.Fields(s) {
-				if chord, err := parseChord(field); err == nil {
+				if chord, err := parseChord(keymap, field); err == nil {
 					chord.KeyUp(keyboard)
 				} else {
 					warn(err.Error())
@@ -314,10 +338,9 @@ func main() {
 			}
 		} else if s, ok := cutCmd(text, "type"); ok {
 			for _, r := range s {
-				if chord, ok := runeChords[unicode.ToLower(r)]; ok {
-					if unicode.IsUpper(r) {
-						chord.Shift = true
-					}
+				if sym := xkb.Utf32ToKeysym(uint32(r)); sym != 0 {
+					var chord Chord
+					chord.Key, chord.Shift = keycodeAndShift(keymap, sym)
 					chord.KeyDown(keyboard)
 					time.Sleep(typehold)
 					chord.KeyUp(keyboard)
