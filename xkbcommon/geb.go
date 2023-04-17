@@ -80,5 +80,8 @@ func (rn *RuleNames) toC() *C.struct_xkb_rule_names {
 // func (ctx *Context) NewKeymapFromNames(rules *RuleNames, flags KeymapCompileFlags) Keymap {
 func (ctx *Context) KeymapNewFromNames(rules *RuleNames, flags KeymapCompileFlags) *Keymap {
 	km := C.xkb_keymap_new_from_names(ctx.cx, rules.toC(), C.enum_xkb_keymap_compile_flags(flags))
+	if km == nil {
+		return nil
+	}
 	return &Keymap{km}
 }

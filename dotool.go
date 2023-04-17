@@ -255,9 +255,7 @@ func main() {
 		defer xkb.KeymapUnref(keymap)
 
 		if keymap == nil {
-			// TODO
-			println("failed to compile keymap")
-			return
+			fatal("failed to compile keymap")
 		}
 	}
 
