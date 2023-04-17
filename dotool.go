@@ -176,7 +176,7 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 }
 
 
-func listKeys(keymap *xkb.Keymap, keys map[string]uint32) {
+func listKeys(keymap *xkb.Keymap, keys map[string]uint32, linuxOnly bool) {
 	var names [512]string
 	for n, sym := range keys {
 		code, shift := keycodeAndShift(keymap, sym)
@@ -186,6 +186,11 @@ func listKeys(keymap *xkb.Keymap, keys map[string]uint32) {
 			} else {
 				names[code*2] = n
 			}
+		}
+	}
+	if linuxOnly {
+		for n, code := range LinuxOnlyKeys {
+			names[code*2] = n
 		}
 	}
 	for i := 0; i < len(names); i += 2 {
@@ -240,13 +245,13 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-			listKeys(keymap, LinuxKeys)
+			listKeys(keymap, LinuxKeys, true)
 			os.Exit(0)
 			panic("unreachable")
 		})
 
 		optset.BoolFunc("list-x-keys", func(bool) error {
-			listKeys(keymap, XKeys)
+			listKeys(keymap, XKeys, false)
 			os.Exit(0)
 			panic("unreachable")
 		})
