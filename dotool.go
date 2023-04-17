@@ -167,6 +167,30 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 }
 
 
+func listKeys(keymap *xkb.Keymap, keys map[string]Key) {
+	var names [512]string
+	for n, k := range keys {
+		code, shift := keycodeAndShift(keymap, k.XSym)
+		if code != 0 {
+			if shift {
+				names[code*2 + 1] = n
+			} else {
+				names[code*2] = n
+			}
+		}
+	}
+	for i := 0; i < len(names); i += 2 {
+		s := names[i]
+		if names[i+1] != "" {
+			s += " " + names[i+1]
+		}
+		if s != "" {
+			s += " " + fmt.Sprint(i)
+			fmt.Println(s)
+		}
+	}
+}
+
 func cutCmd(s, cmd string) (string, bool) {
 	if strings.HasPrefix(s, cmd + " ") || strings.HasPrefix(s, cmd + "\t") {
 		return s[len(cmd)+1:], true
@@ -207,51 +231,14 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-			var names [512]string
-			for n, k := range LinuxKeys {
-				code, shift := keycodeAndShift(keymap, k.XSym)
-				if code != 0 {
-					if shift {
-						names[code*2 + 1] = n
-					} else {
-						names[code*2] = n
-					}
-				}
-			}
-			for i := 0; i < len(names); i += 2 {
-				s := names[i]
-				if names[i+1] != "" {
-					s += " " + names[i+1]
-				}
-				if s != "" {
-					s += " " + fmt.Sprint(i)
-					fmt.Println(s)
-				}
-			}
+			listKeys(keymap, LinuxKeys)
 			os.Exit(0)
 			panic("unreachable")
 		})
 
 		optset.BoolFunc("list-x-keys", func(bool) error {
-// 			for i := 1; i < 249; i++ {
-// 				for name, code := range XPlainKeys {
-// 					if code == i {
-// 						fmt.Print(name)
-// 						for name, code := range XShiftKeys {
-// 							if code == i {
-// 								if len(name) == 1 {
-// 									name = strings.ToUpper(name)
-// 								}
-// 								fmt.Printf(" %s", name)
-// 								break
-// 							}
-// 						}
-// 						fmt.Printf(" %d\n", code)
-// 						break
-// 					}
-// 				}
-// 			}
-// 			os.Exit(0)
+			listKeys(keymap, XKeys)
+			os.Exit(0)
 			panic("unreachable")
 		})
 
