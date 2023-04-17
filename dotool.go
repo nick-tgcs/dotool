@@ -185,7 +185,7 @@ func listKeys(keymap *xkb.Keymap, keys map[string]Key) {
 			s += " " + names[i+1]
 		}
 		if s != "" {
-			s += " " + fmt.Sprint(i)
+			s += " " + fmt.Sprint(i/2)
 			fmt.Println(s)
 		}
 	}
