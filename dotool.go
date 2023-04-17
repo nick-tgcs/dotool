@@ -113,23 +113,21 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		}
 		c.Key = code
 	} else if strings.HasPrefix(k, "x:") {
-		if key, ok := XShiftKeys[strings.ToLower(k[2:])]; ok {
-			if len(k[2:]) > 1 || unicode.IsUpper(rune(k[2])) {
-				c.Shift = true
-			}
-			c.Key, _ = keycodeAndShift(keymap, key.XSym)
-		} else if key, ok := XPlainKeys[strings.ToLower(k[2:])]; ok {
-			c.Key, _ = keycodeAndShift(keymap, key.XSym)
+		if len(k[2:]) != 1 {
+			k = strings.ToLower(k)
+		}
+		if key, ok := XKeys[k[2:]]; ok {
+			c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
 		} else {
 			return c, errors.New("unknown X11 key: " + k[2:])
 		}
 	} else {
 		key, ok := LinuxKeys[strings.ToLower(k)]
-		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
-			c.Shift = true
-		}
 		if !ok {
 			return c, errors.New("unknown key: " + k)
+		}
+		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
+			c.Shift = true
 		}
 		c.Key, _ = keycodeAndShift(keymap, key.XSym)
 	}
