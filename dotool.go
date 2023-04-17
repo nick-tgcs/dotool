@@ -116,11 +116,11 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		if len(k[2:]) != 1 {
 			k = strings.ToLower(k)
 		}
-		if key, ok := XKeys[k[2:]]; ok {
-			c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
-		} else {
+		key, ok := XKeys[k[2:]]
+		if !ok {
 			return c, errors.New("unknown X11 key: " + k[2:])
 		}
+		c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
 	} else {
 		key, ok := LinuxKeys[strings.ToLower(k)]
 		if !ok {
