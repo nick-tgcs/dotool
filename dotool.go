@@ -126,10 +126,10 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		if !ok {
 			return c, errors.New("unknown key: " + k)
 		}
+		c.Key, c.Shift = keycodeAndShift(keymap, key.XSym)
 		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
 			c.Shift = true
 		}
-		c.Key, _ = keycodeAndShift(keymap, key.XSym)
 	}
 	return c, nil
 }
