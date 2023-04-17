@@ -1,6 +1,9 @@
 package main
 
-import xkb "git.sr.ht/~geb/dotool/xkbcommon"
+import (
+	"github.com/bendahl/uinput"
+	xkb "git.sr.ht/~geb/dotool/xkbcommon"
+)
 
 func keycodeAndShift(keymap *xkb.Keymap, keysym uint32) (int, bool) {
 	max := keymap.MaxKeycode()
@@ -13,6 +16,29 @@ func keycodeAndShift(keymap *xkb.Keymap, keysym uint32) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// The values are keycodes.
+var LinuxOnlyKeys = map[string]int{
+	"micmute": uinput.KeyMicmute,
+	"unknown": uinput.KeyUnknown,
+	"alterase": uinput.KeyAlterase,
+	"question": uinput.KeyQuestion,
+	"hp": uinput.KeyHp,
+	"bassboost": uinput.KeyBassboost,
+	"play": uinput.KeyPlay,
+	"close": uinput.KeyClose,
+	"edit": uinput.KeyEdit,
+	"move": uinput.KeyMove,
+	"iso": uinput.KeyIso,
+	"closecd": uinput.KeyClosecd,
+	"deletefile": uinput.KeyDeletefile,
+	"setup": uinput.KeySetup,
+	"yen": uinput.KeyYen,
+	"macro": uinput.KeyMacro,
+	"kpjpcomma": uinput.KeyKpjpcomma,
+	"ro": uinput.KeyRo,
+	"zenkakuhankaku": uinput.KeyZenkakuhankaku,
 }
 
 // The values are X keysyms.
@@ -100,17 +126,14 @@ var LinuxKeys = map[string]uint32{
 	"kp3": 0xff9b,
 	"kp0": 0xff9e,
 	"kpdot": 0xff9f,
-	"zenkakuhankaku": 0,
 	"102nd": 0x3c,
 	"f11": 0xffc8,
 	"f12": 0xffc9,
-	"ro": 0,
 	"katakana": 0xff26,
 	"hiragana": 0xff25,
 	"henkan": 0xff23,
 	"katakanahiragana": 0xff27,
 	"muhenkan": 0xff22,
-	"kpjpcomma": 0,
 	"kpenter": 0xff8d,
 	"rightctrl": 0xffe4,
 	"kpslash": 0xffaf,
@@ -127,7 +150,6 @@ var LinuxKeys = map[string]uint32{
 	"pagedown": 0xff56,
 	"insert": 0xff63,
 	"delete": 0xffff,
-	"macro": 0,
 	"mute": 0x1008ff12,
 	"volumedown": 0x1008ff11,
 	"volumeup": 0x1008ff13,
@@ -139,7 +161,6 @@ var LinuxKeys = map[string]uint32{
 	"kpcomma": 0xffae,
 	"hangeul": 0xff31,
 	"hanja": 0xff34,
-	"yen": 0,
 	"leftmeta": 0xffeb,
 	"rightmeta": 0xffec,
 	"compose": 0xff67,
@@ -156,12 +177,10 @@ var LinuxKeys = map[string]uint32{
 	"help": 0xff6a,
 	"menu": 0x1008ff65,
 	"calc": 0x1008ff1d,
-	"setup": 0,
 	"sleep": 0x1008ff2f,
 	"wakeup": 0x1008ff2b,
 	"file": 0x1008ff5d,
 	"sendfile": 0x1008ff7b,
-	"deletefile": 0,
 	"xfer": 0x1008ff8a,
 	"prog1": 0x1008ff41,
 	"prog2": 0x1008ff42,
@@ -175,7 +194,6 @@ var LinuxKeys = map[string]uint32{
 	"computer": 0x1008ff33,
 	"back": 0x1008ff26,
 	"forward": 0x1008ff27,
-	"closecd": 0,
 	"ejectcd": 0x1008ff2c,
 	"ejectclosecd": 0x1008ff2c,
 	"nextsong": 0x1008ff17,
@@ -185,13 +203,10 @@ var LinuxKeys = map[string]uint32{
 	"record": 0x1008ff1c,
 	"rewind": 0x1008ff3e,
 	"phone": 0x1008ff6e,
-	"iso": 0,
 	"config": 0x1008ff81,
 	"homepage": 0x1008ff18,
 	"refresh": 0x1008ff73,
 	"exit": 0x1008ff56,
-	"move": 0,
-	"edit": 0,
 	"scrollup": 0x1008ff78,
 	"scrolldown": 0x1008ff79,
 	"kpleftparen": 0x28,
@@ -216,15 +231,10 @@ var LinuxKeys = map[string]uint32{
 	"prog4": 0x1008ff44,
 	"dashboard": 0x1008ff4b,
 	"suspend": 0x1008ffa7,
-	"close": 0,
-	"play": 0,
 	"fastforward": 0x1008ff97,
-	"bassboost": 0,
 	"print": 0xff61,
-	"hp": 0,
 	"camera": 0x1008ff8f,
 	"sound": 0x1008ffb6,
-	"question": 0,
 	"email": 0x1008ff19,
 	"chat": 0x1008ff8e,
 	"search": 0x1008ff1b,
@@ -232,7 +242,6 @@ var LinuxKeys = map[string]uint32{
 	"finance": 0x1008ff3c,
 	"sport": 0x1008ff5e,
 	"shop": 0x1008ff36,
-	"alterase": 0,
 	"cancel": 0xff69,
 	"brightnessdown": 0x1008ff03,
 	"brightnessup": 0x1008ff02,
@@ -250,7 +259,6 @@ var LinuxKeys = map[string]uint32{
 	"bluetooth": 0x1008ff94,
 	"wlan": 0x1008ff95,
 	"uwb": 0x1008ff96,
-	"unknown": 0,
 	"videonext": 0x1008fe22,
 	"videoprev": 0x1008fe23,
 	"brightnesscycle": 0x1008ff07,
@@ -258,7 +266,6 @@ var LinuxKeys = map[string]uint32{
 	"displayoff": 0x100810f5,
 	"wimax": 0x1008ffb4,
 	"rfkill": 0x1008ffb5,
-	"micmute": 0,
 }
 
 // The values are X keysyms.

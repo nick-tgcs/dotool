@@ -122,13 +122,17 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		}
 		c.Key, c.Shift = keycodeAndShift(keymap, sym)
 	} else {
-		sym, ok := LinuxKeys[strings.ToLower(k)]
-		if !ok {
-			return c, errors.New("unknown key: " + k)
-		}
-		c.Key, c.Shift = keycodeAndShift(keymap, sym)
-		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
-			c.Shift = true
+		if code, ok := LinuxOnlyKeys[strings.ToLower(k)]; ok {
+			c.Key = code
+		} else {
+			sym, ok := LinuxKeys[strings.ToLower(k)]
+			if !ok {
+				return c, errors.New("unknown key: " + k)
+			}
+			c.Key, c.Shift = keycodeAndShift(keymap, sym)
+			if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
+				c.Shift = true
+			}
 		}
 	}
 	return c, nil
