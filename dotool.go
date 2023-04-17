@@ -125,6 +125,9 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		if shift {
 			c.Shift = true
 		}
+		if c.Key == 0 {
+			return c, errors.New("impossible X11 key for layout: " + k[2:])
+		}
 	} else {
 		if code, ok := LinuxOnlyKeys[strings.ToLower(k)]; ok {
 			c.Key = code
@@ -137,6 +140,9 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 			c.Key, shift = keycodeAndShift(keymap, sym)
 			if shift || (len(k) == 1 && unicode.IsUpper(rune(k[0]))) {
 				c.Shift = true
+			}
+			if c.Key == 0 {
+				return c, errors.New("impossible key for layout: " + k)
 			}
 		}
 	}
@@ -348,12 +354,19 @@ func main() {
 			}
 		} else if s, ok := cutCmd(text, "type"); ok {
 			for _, r := range s {
-				if sym := xkb.Utf32ToKeysym(uint32(r)); sym != 0 {
+				if sym := xkb.Utf32ToKeysym(uint32(r)); sym == 0 {
+					warn("invalid character: " + string(r))
+				} else {
 					var chord Chord
 					chord.Key, chord.Shift = keycodeAndShift(keymap, sym)
-					chord.KeyDown(keyboard)
-					time.Sleep(typehold)
-					chord.KeyUp(keyboard)
+					if chord.Key == 0 {
+						warn("impossible character for layout: " + string(r))
+						time.Sleep(typehold)
+					} else {
+						chord.KeyDown(keyboard)
+						time.Sleep(typehold)
+						chord.KeyUp(keyboard)
+					}
 				}
 				time.Sleep(typedelay)
 			}
