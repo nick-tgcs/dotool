@@ -17,19 +17,9 @@ func (state *State) KeyGetLayout(key uint32) uint32 {
 	return uint32(C.xkb_state_key_get_layout(state.st, C.uint(key)))
 }
 
-// func (keymap *Keymap) KeyGetSym(key, layout, level uint32) (symOut uint32, ok bool) {
-// 	var data *C.uint
-// 	if 0 != uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), C.uint(layout), C.uint(level), &data)) {
-// 		if data == nil {
-// 			return KeyNoSymbol, false
-// 		}
-// 		return uint32(*data), true
-// 	}
-// 	return KeyNoSymbol, false
-// }
-func (keymap *Keymap) KeyGetSym(key, level uint32) uint32 {
+func (keymap *Keymap) KeyGetSym(key, layout, level uint32) uint32 {
 	var data *C.uint
-	if uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), 0, C.uint(level), &data)) != 0{
+	if uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), C.uint(layout), C.uint(level), &data)) != 0 {
 		if data == nil {
 			return KeyNoSymbol
 		}
@@ -46,6 +36,20 @@ func (keymap *Keymap) MaxKeycode() uint32 {
 	return uint32(C.xkb_keymap_max_keycode(keymap.km))
 }
 
+
+func (keymap *Keymap) KeyGetMod(key, layout, level uint32) uint32 {
+	var mask C.uint
+// 	if uint32(C.xkb_keymap_key_get_syms_by_level(keymap.km, C.uint(key), 0, C.uint(level), &mask, 1)) != 0 {
+// 		return uint32(mask)
+// 	}
+// 	return KeyNoSymbol
+	C.xkb_keymap_key_get_mods_for_level(keymap.km, C.uint(key), C.uint(layout), C.uint(level), &mask, 1)
+	return uint32(mask)
+}
+
+func (keymap *Keymap) NumLevelsForKey(key, layout uint32) uint32 {
+	return uint32(C.xkb_keymap_num_levels_for_key(keymap.km, C.uint(key), C.uint(layout)))
+}
 
 
 

@@ -90,20 +90,6 @@ type Chord struct {
 func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 	var c Chord
 	keys := strings.Split(chord, "+")
-	for i := 0; i < len(keys) - 1; i++ {
-		switch strings.ToLower(keys[i]) {
-		case "super":
-			c.Super = true
-		case "ctrl", "control":
-			c.Ctrl = true
-		case "alt":
-			c.Alt = true
-		case "shift":
-			c.Shift = true
-		default:
-			return c, errors.New("unknown modifier: " + keys[i])
-		}
-	}
 
 	k := keys[len(keys)-1]
 	if strings.HasPrefix(k, "k:") {
@@ -120,11 +106,7 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		if !ok {
 			return c, errors.New("unknown X11 key: " + k[2:])
 		}
-		var shift bool
-		c.Key, shift = keycodeAndShift(keymap, sym)
-		if shift {
-			c.Shift = true
-		}
+		c = getChord(keymap, sym)
 		if c.Key == 0 {
 			return c, errors.New("impossible X11 key for layout: " + k[2:])
 		}
@@ -136,9 +118,8 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 			if !ok {
 				return c, errors.New("unknown key: " + k)
 			}
-			var shift bool
-			c.Key, shift = keycodeAndShift(keymap, sym)
-			if shift || (len(k) == 1 && unicode.IsUpper(rune(k[0]))) {
+			c = getChord(keymap, sym)
+			if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
 				c.Shift = true
 			}
 			if c.Key == 0 {
@@ -146,6 +127,22 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 			}
 		}
 	}
+
+	for i := 0; i < len(keys) - 1; i++ {
+		switch strings.ToLower(keys[i]) {
+		case "super":
+			c.Super = true
+		case "ctrl", "control":
+			c.Ctrl = true
+		case "alt":
+			c.Alt = true
+		case "shift":
+			c.Shift = true
+		default:
+			return c, errors.New("unknown modifier: " + keys[i])
+		}
+	}
+
 	return c, nil
 }
 
@@ -183,32 +180,33 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 
 
 func listKeys(keymap *xkb.Keymap, keys map[string]uint32, linuxOnly bool) {
-	var names [512]string
-	for n, sym := range keys {
-		code, shift := keycodeAndShift(keymap, sym)
-		if code != 0 {
-			if shift {
-				names[code*2 + 1] = n
-			} else {
-				names[code*2] = n
-			}
-		}
-	}
-	if linuxOnly {
-		for n, code := range LinuxOnlyKeys {
-			names[code*2] = n
-		}
-	}
-	for i := 0; i < len(names); i += 2 {
-		s := names[i]
-		if names[i+1] != "" {
-			s += " " + names[i+1]
-		}
-		if s != "" {
-			s += " " + fmt.Sprint(i/2)
-			fmt.Println(s)
-		}
-	}
+	panic("TODO")
+// 	var names [512]string
+// 	for n, sym := range keys {
+// 		code, shift := keycodeAndShift(keymap, sym)
+// 		if code != 0 {
+// 			if shift {
+// 				names[code*2 + 1] = n
+// 			} else {
+// 				names[code*2] = n
+// 			}
+// 		}
+// 	}
+// 	if linuxOnly {
+// 		for n, code := range LinuxOnlyKeys {
+// 			names[code*2] = n
+// 		}
+// 	}
+// 	for i := 0; i < len(names); i += 2 {
+// 		s := names[i]
+// 		if names[i+1] != "" {
+// 			s += " " + names[i+1]
+// 		}
+// 		if s != "" {
+// 			s += " " + fmt.Sprint(i/2)
+// 			fmt.Println(s)
+// 		}
+// 	}
 }
 
 func cutCmd(s, cmd string) (string, bool) {
@@ -357,8 +355,7 @@ func main() {
 				if sym := xkb.Utf32ToKeysym(uint32(r)); sym == 0 {
 					warn("invalid character: " + string(r))
 				} else {
-					var chord Chord
-					chord.Key, chord.Shift = keycodeAndShift(keymap, sym)
+					chord := getChord(keymap, sym)
 					if chord.Key == 0 {
 						warn("impossible character for layout: " + string(r))
 						time.Sleep(typehold)

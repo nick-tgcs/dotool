@@ -5,17 +5,27 @@ import (
 	xkb "git.sr.ht/~geb/dotool/xkbcommon"
 )
 
-func keycodeAndShift(keymap *xkb.Keymap, keysym uint32) (int, bool) {
-	max := keymap.MaxKeycode()
-	for c := keymap.MinKeycode(); c <= max; c++ {
-		if keymap.KeyGetSym(c, 0) == keysym {
-			return int(c) - 8, false
-		}
-		if keymap.KeyGetSym(c, 1) == keysym {
-			return int(c) - 8, true
+func getChord(keymap *xkb.Keymap, keysym uint32) Chord {
+	ctrlMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameCtrl)
+	altMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameAlt)
+	shiftMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameShift)
+
+	maxCode := keymap.MaxKeycode()
+	for code := keymap.MinKeycode(); code <= maxCode; code++ {
+		numLevels := keymap.NumLevelsForKey(code, 0)
+		for level := uint32(0); level < numLevels; level++ {
+			if keymap.KeyGetSym(code, 0, level) == keysym {
+				var chord Chord
+				mask := keymap.KeyGetMod(code, 0, level)
+				chord.Ctrl = (mask & ctrlMask) != 0
+				chord.Alt = (mask & altMask) != 0
+				chord.Shift = (mask & shiftMask) != 0
+				chord.Key = int(code) - 8
+				return chord
+			}
 		}
 	}
-	return 0, false
+	return Chord{}
 }
 
 // The values are keycodes.
