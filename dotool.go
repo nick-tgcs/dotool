@@ -96,16 +96,21 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		}
 		c.Key = code
 	} else if strings.HasPrefix(k, "x:") {
-		if len(k[2:]) != 1 {
-			k = strings.ToLower(k)
-		}
-		sym, ok := XKeys[k[2:]]
+// 		if len(k[2:]) != 1 {
+// 			k = strings.ToLower(k)
+// 		}
+// 		sym, ok := XKeys[k[2:]]
+// 		if !ok {
+// 			return c, errors.New("unknown X11 key: " + k[2:])
+// 		}
+// 		c = getChord(keymap, sym)
+// 		if c.Key == 0 {
+// 			return c, errors.New("impossible X11 key for layout: " + k[2:])
+// 		}
+		var ok bool
+		c, ok = XKeys[k[2:]]
 		if !ok {
-			return c, errors.New("unknown X11 key: " + k[2:])
-		}
-		c = getChord(keymap, sym)
-		if c.Key == 0 {
-			return c, errors.New("impossible X11 key for layout: " + k[2:])
+			return c, errors.New("invalid or impossible X11 key: " + k[2:])
 		}
 	} else {
 		if code, ok := LinuxOnlyKeys[strings.ToLower(k)]; ok {
@@ -183,32 +188,33 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 
 
 func listKeys(keymap *xkb.Keymap, keys map[string]uint32, linuxOnly bool) {
-	var names [512]string
-	for n, sym := range keys {
-		chord := getChord(keymap, sym)
-		if chord.Key != 0 {
-			if chord.Shift {
-				names[chord.Key*2 + 1] = n
-			} else {
-				names[chord.Key*2] = n
-			}
-		}
-	}
-	if linuxOnly {
-		for n, code := range LinuxOnlyKeys {
-			names[code*2] = n
-		}
-	}
-	for i := 0; i < len(names); i += 2 {
-		s := names[i]
-		if names[i+1] != "" {
-			s += " " + names[i+1]
-		}
-		if s != "" {
-			s += " " + fmt.Sprint(i/2)
-			fmt.Println(s)
-		}
-	}
+	panic("TODO")
+// 	var names [512]string
+// 	for n, sym := range keys {
+// 		chord := getChord(keymap, sym)
+// 		if chord.Key != 0 {
+// 			if chord.Shift {
+// 				names[chord.Key*2 + 1] = n
+// 			} else {
+// 				names[chord.Key*2] = n
+// 			}
+// 		}
+// 	}
+// 	if linuxOnly {
+// 		for n, code := range LinuxOnlyKeys {
+// 			names[code*2] = n
+// 		}
+// 	}
+// 	for i := 0; i < len(names); i += 2 {
+// 		s := names[i]
+// 		if names[i+1] != "" {
+// 			s += " " + names[i+1]
+// 		}
+// 		if s != "" {
+// 			s += " " + fmt.Sprint(i/2)
+// 			fmt.Println(s)
+// 		}
+// 	}
 }
 
 func cutCmd(s, cmd string) (string, bool) {
@@ -239,6 +245,8 @@ func main() {
 			fatal("failed to compile keymap")
 		}
 	}
+	initXKeys(keymap)
+	fmt.Printf("map: %#v\n", XKeys)
 
 	{
 		optset := opt.NewOptionSet()
@@ -251,14 +259,14 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-			listKeys(keymap, LinuxKeys, true)
-			os.Exit(0)
+// 			listKeys(keymap, LinuxKeys, true)
+// 			os.Exit(0)
 			panic("unreachable")
 		})
 
 		optset.BoolFunc("list-x-keys", func(bool) error {
-			listKeys(keymap, XKeys, false)
-			os.Exit(0)
+// 			listKeys(keymap, XKeys, false)
+// 			os.Exit(0)
 			panic("unreachable")
 		})
 
