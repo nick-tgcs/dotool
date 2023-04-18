@@ -5,7 +5,7 @@ It works everywhere on Linux, including in X11, Wayland and TTYs.
 
 ## Install From Source
 
-With `go` installed, run:
+With `go` and `libxkbcommon-dev` installed, run:
 
     sudo ./install.sh
 
@@ -42,6 +42,15 @@ but you can keep writing commands to one instance or use the daemon and client,
     dotoold &
     echo 'type super' | dotoolc
     echo 'type speedy' | dotoolc
+
+## Keyboard Layouts
+
+dotool simulates keycodes for a us layout by default, but environments will
+often assign its layout to whatever you use, producing gibberish if they
+don't line up.  You can have dotool simulate different keycodes with the
+environment variables `DOTOOL_XKB_LAYOUT` and `DOTOOL_XKB_VARIANT`:
+
+	setxkmap de
 
 ## Numen, Chat and Contact
 
