@@ -96,37 +96,19 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		}
 		c.Key = code
 	} else if strings.HasPrefix(k, "x:") {
-// 		if len(k[2:]) != 1 {
-// 			k = strings.ToLower(k)
-// 		}
-// 		sym, ok := XKeys[k[2:]]
-// 		if !ok {
-// 			return c, errors.New("unknown X11 key: " + k[2:])
-// 		}
-// 		c = getChord(keymap, sym)
-// 		if c.Key == 0 {
-// 			return c, errors.New("impossible X11 key for layout: " + k[2:])
-// 		}
 		var ok bool
 		c, ok = XKeys[k[2:]]
 		if !ok {
-			return c, errors.New("invalid or impossible X11 key: " + k[2:])
+			return c, errors.New("impossible X11 key for layout: " + k[2:])
 		}
 	} else {
-		if code, ok := LinuxOnlyKeys[strings.ToLower(k)]; ok {
-			c.Key = code
-		} else {
-			sym, ok := LinuxKeys[strings.ToLower(k)]
-			if !ok {
-				return c, errors.New("unknown key: " + k)
-			}
-			c = getChord(keymap, sym)
-			if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
-				c.Shift = true
-			}
-			if c.Key == 0 {
-				return c, errors.New("impossible key for layout: " + k)
-			}
+		var ok bool
+		c, ok = LinuxKeys[strings.ToLower(k)]
+		if !ok {
+			return c, errors.New("impossible key for layout: " + k)
+		}
+		if len(k) == 1 && unicode.IsUpper(rune(k[0])) {
+			c.Shift = true
 		}
 	}
 
@@ -227,7 +209,7 @@ func cutCmd(s, cmd string) (string, bool) {
 func main() {
 	var keymap *xkb.Keymap
 	{
-		names := &xkb.RuleNames{
+		names := xkb.RuleNames{
 			Rules: "",
 			Model: "",
 			Layout: os.Getenv("DOTOOL_XKB_LAYOUT"),
@@ -238,15 +220,16 @@ func main() {
 		ctx := xkb.ContextNew(xkb.ContextNoFlags)
 		defer xkb.ContextUnref(ctx)
 
-		keymap = ctx.KeymapNewFromNames(names, xkb.KeymapCompileNoFlags)
+		keymap = ctx.KeymapNewFromNames(&names, xkb.KeymapCompileNoFlags)
 		defer xkb.KeymapUnref(keymap)
 
 		if keymap == nil {
 			fatal("failed to compile keymap")
 		}
+
+		initKeys(keymap, names != xkb.RuleNames{})
 	}
-	initXKeys(keymap)
-	fmt.Printf("map: %#v\n", XKeys)
+// 	fmt.Printf("map: %#v\n", XKeys)
 
 	{
 		optset := opt.NewOptionSet()
