@@ -50,7 +50,7 @@ often assign its layout to whatever you use, producing gibberish if they
 don't line up.  You can have dotool simulate different keycodes with the
 environment variables `DOTOOL_XKB_LAYOUT` and `DOTOOL_XKB_VARIANT`:
 
-echo 'type acŧ réal cøoł' | DOTOOL_XKB_LAYOUT=it dotool
+echo 'type azerty' | DOTOOL_XKB_LAYOUT=fr go run dotool.go keys.go
 
 ## Numen, Chat and Contact
 
