@@ -183,33 +183,32 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 
 
 func listKeys(keymap *xkb.Keymap, keys map[string]uint32, linuxOnly bool) {
-	panic("TODO")
-// 	var names [512]string
-// 	for n, sym := range keys {
-// 		code, shift := keycodeAndShift(keymap, sym)
-// 		if code != 0 {
-// 			if shift {
-// 				names[code*2 + 1] = n
-// 			} else {
-// 				names[code*2] = n
-// 			}
-// 		}
-// 	}
-// 	if linuxOnly {
-// 		for n, code := range LinuxOnlyKeys {
-// 			names[code*2] = n
-// 		}
-// 	}
-// 	for i := 0; i < len(names); i += 2 {
-// 		s := names[i]
-// 		if names[i+1] != "" {
-// 			s += " " + names[i+1]
-// 		}
-// 		if s != "" {
-// 			s += " " + fmt.Sprint(i/2)
-// 			fmt.Println(s)
-// 		}
-// 	}
+	var names [512]string
+	for n, sym := range keys {
+		chord := getChord(keymap, sym)
+		if chord.Key != 0 {
+			if chord.Shift {
+				names[chord.Key*2 + 1] = n
+			} else {
+				names[chord.Key*2] = n
+			}
+		}
+	}
+	if linuxOnly {
+		for n, code := range LinuxOnlyKeys {
+			names[code*2] = n
+		}
+	}
+	for i := 0; i < len(names); i += 2 {
+		s := names[i]
+		if names[i+1] != "" {
+			s += " " + names[i+1]
+		}
+		if s != "" {
+			s += " " + fmt.Sprint(i/2)
+			fmt.Println(s)
+		}
+	}
 }
 
 func cutCmd(s, cmd string) (string, bool) {
