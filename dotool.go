@@ -80,10 +80,7 @@ func log(err error) {
 }
 
 type Chord struct {
-	Super bool
-	Ctrl bool
-	Alt bool
-	Shift bool
+	Super, AltGr, Ctrl, Alt, Shift bool
 	Key int
 }
 
@@ -150,6 +147,9 @@ func (c *Chord) KeyDown(kb uinput.Keyboard) {
 	if c.Super {
 		log(kb.KeyDown(uinput.KeyLeftmeta))
 	}
+	if c.AltGr {
+		log(kb.KeyDown(84))
+	}
 	if c.Ctrl {
 		log(kb.KeyDown(uinput.KeyLeftctrl))
 	}
@@ -165,6 +165,9 @@ func (c *Chord) KeyDown(kb uinput.Keyboard) {
 func (c *Chord) KeyUp(kb uinput.Keyboard) {
 	if c.Super {
 		log(kb.KeyUp(uinput.KeyLeftmeta))
+	}
+	if c.AltGr {
+		log(kb.KeyUp(84))
 	}
 	if c.Ctrl {
 		log(kb.KeyUp(uinput.KeyLeftctrl))

@@ -51,6 +51,9 @@ func (keymap *Keymap) NumLevelsForKey(key, layout uint32) uint32 {
 	return uint32(C.xkb_keymap_num_levels_for_key(keymap.km, C.uint(key), C.uint(layout)))
 }
 
+// func (keymap *Keymap) ModGetName(mod uint32) string {
+// 	return C.GoString(C.xkb_keymap_mod_get_name(keymap.km, C.uint(mod)))
+// }
 
 
 type KeymapCompileFlags int

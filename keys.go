@@ -6,6 +6,7 @@ import (
 )
 
 func getChord(keymap *xkb.Keymap, keysym uint32) Chord {
+	altGrMask := uint32(1) << keymap.ModGetIndex("Mod5")
 	ctrlMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameCtrl)
 	altMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameAlt)
 	shiftMask := uint32(1) << keymap.ModGetIndex(xkb.ModNameShift)
@@ -17,6 +18,7 @@ func getChord(keymap *xkb.Keymap, keysym uint32) Chord {
 			if keymap.KeyGetSym(code, 0, level) == keysym {
 				var chord Chord
 				mask := keymap.KeyGetMod(code, 0, level)
+				chord.AltGr = (mask & altGrMask) != 0
 				chord.Ctrl = (mask & ctrlMask) != 0
 				chord.Alt = (mask & altMask) != 0
 				chord.Shift = (mask & shiftMask) != 0
