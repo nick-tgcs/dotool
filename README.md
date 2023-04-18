@@ -50,7 +50,7 @@ often assign its layout to whatever you use, producing gibberish if they
 don't line up.  You can have dotool simulate different keycodes with the
 environment variables `DOTOOL_XKB_LAYOUT` and `DOTOOL_XKB_VARIANT`:
 
-	setxkmap de
+echo 'type acŧ réal cøoł' | DOTOOL_XKB_LAYOUT=it dotool
 
 ## Numen, Chat and Contact
 
