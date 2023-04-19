@@ -35,9 +35,9 @@ and this screams for three seconds:
 
     { echo keydown A; sleep 3; echo key H shift+1; } | dotool
 
-Each instance takes about half a second to register the virtual input devices,
-but you can keep writing commands to one instance or use the daemon and client,
-`dotoold` and `dotoolc`:
+There is an initial delay registering the virtual devices, but you can
+keep writing commands to the same instance or use the daemon and client,
+`dotoold` and `dotoolc`.
 
     dotoold &
     echo type super | dotoolc

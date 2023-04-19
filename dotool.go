@@ -57,8 +57,8 @@ The modifiers are: super, ctrl, alt and shift.
 	echo key shift+1 x:exclam shift+k:2 | dotool
 
 
-There is an initial delay registering the virtual devices, but you can
-keep writing commands to one instance or use the daemon and client, dotoold
+There is an initial delay registering the virtual devices, but you can keep
+writing commands to the same instance or use the daemon and client, dotoold
 and dotoolc.
 
 	{ echo keydown A; sleep 3; echo key H shift+1; } | dotool
