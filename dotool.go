@@ -169,34 +169,19 @@ func (c *Chord) KeyUp(kb uinput.Keyboard) {
 }
 
 
-func listKeys(keymap *xkb.Keymap, keys map[string]uint32, linuxOnly bool) {
-	panic("TODO")
-// 	var names [512]string
-// 	for n, sym := range keys {
-// 		chord := getChord(keymap, sym)
-// 		if chord.Key != 0 {
-// 			if chord.Shift {
-// 				names[chord.Key*2 + 1] = n
-// 			} else {
-// 				names[chord.Key*2] = n
-// 			}
-// 		}
-// 	}
-// 	if linuxOnly {
-// 		for n, code := range LinuxOnlyKeys {
-// 			names[code*2] = n
-// 		}
-// 	}
-// 	for i := 0; i < len(names); i += 2 {
-// 		s := names[i]
-// 		if names[i+1] != "" {
-// 			s += " " + names[i+1]
-// 		}
-// 		if s != "" {
-// 			s += " " + fmt.Sprint(i/2)
-// 			fmt.Println(s)
-// 		}
-// 	}
+func listKeys(keymap *xkb.Keymap, keys map[string]Chord) {
+	for code := 1; code < 256; code++ {
+		for name, chord := range keys {
+			if chord.Key == code && (chord == Chord{Key: code}) {
+				fmt.Println(name, code)
+			}
+		}
+		for name, chord := range keys {
+			if chord.Key == code && (chord != Chord{Key: code}) {
+				fmt.Println(name, code)
+			}
+		}
+	}
 }
 
 func cutCmd(s, cmd string) (string, bool) {
@@ -242,14 +227,14 @@ func main() {
 		optset.Alias("h", "help")
 
 		optset.BoolFunc("list-keys", func(bool) error {
-// 			listKeys(keymap, LinuxKeys, true)
-// 			os.Exit(0)
+			listKeys(keymap, LinuxKeys)
+			os.Exit(0)
 			panic("unreachable")
 		})
 
 		optset.BoolFunc("list-x-keys", func(bool) error {
-// 			listKeys(keymap, XKeys, false)
-// 			os.Exit(0)
+			listKeys(keymap, XKeys)
+			os.Exit(0)
 			panic("unreachable")
 		})
 
