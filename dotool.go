@@ -18,7 +18,7 @@ import (
 var Version string
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `dotool reads commands from stdin and simulates keyboard and pointer events.
+	fmt.Println(`dotool reads commands from stdin and simulates keyboard and pointer events.
 
 The commands are:
 	key CHORD...
@@ -36,26 +36,51 @@ The commands are:
 	typedelay MILLISECONDS  (default: 2)
 	typehold MILLISECONDS  (default: 8)
 
-Example: echo "key h i shift+1" | dotool
 
 dotool is installed with a udev rule to allow users in group input to run
-it without root permissions. You can make it effective without rebooting by
-running: sudo udevadm trigger
+it without root permissions.
 
-The keys are those used by Linux, but can also be specified using XKB names
-prefixed with x: like x:exclam, as well as their Linux keycode like k:30.
-They are case insensitive, except uppercase character keys also simulate shift.
+You can add yourself to group input by running:
+
+	sudo groupadd -f input
+	sudo usermod -a -G input $USER
+
+It's foolproof to reboot to make the rule effective.
+
+
+Keys can be specified by Linux names, XKB names prefixed with x:, or Linux
+keycodes prefixed with k:.  The Linux names are case-insensitive, except
+uppercase character keys also simulate shift.
 
 The modifiers are: super, ctrl, alt and shift.
 
-The daemon and client, dotoold and dotoolc, can used to keep a persistent
-virtual device for a quicker initial response.
+	echo key shift+1 x:exclam shift+k:2 | dotool
+
+
+There is an initial delay registering the virtual devices, but you can
+keep writing commands to one instance or use the daemon and client, dotoold
+and dotoolc.
+
+	{ echo keydown A; sleep 3; echo key H shift+1; } | dotool
+
+	dotoold &
+	echo type super | dotoolc
+	echo type speedy | dotoolc
+
+
+dotool will produce gobbledygook if your environment has assigned it a
+different keyboard layout than it's simulating keycodes for.  You can
+match them up with the environment variables DOTOOL_XKB_LAYOUT and
+DOTOOL_XKB_VARIANT.
+
+	echo type azerty | DOTOOL_XKB_LAYOUT=fr dotool
+
 
 --list-keys
-	Print the possible Linux keys and their keycodes.
+	Print the possible Linux keys and exit.
 
 --list-x-keys
-	Print the possible XKB keys and their Linux keycodes.
+	Print the possible XKB keys and exit.
 
 --version
 	Print the version and exit.
