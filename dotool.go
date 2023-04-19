@@ -239,7 +239,6 @@ func main() {
 
 		initKeys(keymap, names != xkb.RuleNames{})
 	}
-// 	fmt.Printf("map: %#v\n", XKeys)
 
 	{
 		optset := opt.NewOptionSet()
