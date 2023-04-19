@@ -1,8 +1,8 @@
 package main
 
 import (
+	"git.sr.ht/~geb/dotool/xkb"
 	"github.com/bendahl/uinput"
-	xkb "git.sr.ht/~geb/dotool/xkbcommon"
 )
 
 var LinuxKeys = map[string]Chord{

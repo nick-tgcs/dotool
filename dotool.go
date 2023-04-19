@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"git.sr.ht/~geb/dotool/xkb"
 	"git.sr.ht/~geb/opt"
 	"github.com/bendahl/uinput"
 	"math"
@@ -12,7 +13,6 @@ import (
 	"strings"
 	"time"
 	"unicode"
-	xkb "git.sr.ht/~geb/dotool/xkbcommon"
 )
 
 var Version string
