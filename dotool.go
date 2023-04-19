@@ -42,7 +42,7 @@ dotool is installed with a udev rule to allow users in group input to run
 it without root permissions. You can make it effective without rebooting by
 running: sudo udevadm trigger
 
-The keys are those used by Linux, but can also be specified using X11 names
+The keys are those used by Linux, but can also be specified using XKB names
 prefixed with x: like x:exclam, as well as their Linux keycode like k:30.
 They are case insensitive, except uppercase character keys also simulate shift.
 
@@ -52,10 +52,10 @@ The daemon and client, dotoold and dotoolc, can used to keep a persistent
 virtual device for a quicker initial response.
 
 --list-keys
-	Print the supported Linux keys and their keycodes.
+	Print the possible Linux keys and their keycodes.
 
 --list-x-keys
-	Print the supported X11 keys and their Linux keycodes.
+	Print the possible XKB keys and their Linux keycodes.
 
 --version
 	Print the version and exit.
@@ -99,7 +99,7 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		var ok bool
 		c, ok = XKeys[k[2:]]
 		if !ok {
-			return c, errors.New("impossible X11 key for layout: " + k[2:])
+			return c, errors.New("impossible XKB key for layout: " + k[2:])
 		}
 	} else {
 		var ok bool
