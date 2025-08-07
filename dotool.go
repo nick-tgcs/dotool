@@ -300,6 +300,7 @@ func mainish() int {
 	keyhold := time.Duration(8) * time.Millisecond
 	typedelay := time.Duration(2) * time.Millisecond
 	typehold := time.Duration(8) * time.Millisecond
+	const clickdelay = time.Duration(30) * time.Millisecond
 
 	sc := bufio.NewScanner(os.Stdin)
 	for sc.Scan() {
@@ -402,6 +403,7 @@ func mainish() int {
 				default:
 					warn("unknown button: " + button)
 				}
+				time.Sleep(clickdelay)
 			}
 		} else if s, ok := cutWord(text, "buttondown"); ok {
 			for _, button := range strings.Fields(s) {
