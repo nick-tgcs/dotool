@@ -44,9 +44,8 @@ The supported actions are:
 See 'man dotool' for the documentation.`)
 }
 
-func fatal(a ...any) {
+func inform(a ...any) {
 	fmt.Fprintln(os.Stderr, "dotool:", fmt.Sprint(a...))
-	os.Exit(1)
 }
 
 func warn(a ...any) {
@@ -202,7 +201,7 @@ func cutWord(s, word string) (string, bool) {
 	return "", false
 }
 
-func main() {
+func mainish() int {
 	var keymap *xkb.Keymap
 	{
 		layout := os.Getenv("DOTOOL_XKB_LAYOUT")
@@ -215,7 +214,8 @@ func main() {
 		}
 		if variant != "" && layout == "" {
 			// Otherwise xkbcommon just ignores the variant.
-			fatal("you need to set $DOTOOL_XKB_LAYOUT or $XKB_DEFAULT_LAYOUT if the variant is set")
+			inform("you need to set $DOTOOL_XKB_LAYOUT or $XKB_DEFAULT_LAYOUT if the variant is set")
+			return 1
 		}
 		names := xkb.RuleNames{Layout: layout, Variant: variant}
 
@@ -223,7 +223,8 @@ func main() {
 		defer ctx.Unref()
 		keymap = ctx.KeymapNewFromNames(&names, xkb.KeymapCompileNoFlags)
 		if keymap == nil {
-			fatal("failed to compile keymap")
+			inform("failed to compile keymap")
+			return 1
 		}
 		defer keymap.Unref()
 
@@ -232,38 +233,40 @@ func main() {
 
 	{
 		o := opt.NewOptSet()
+		terminate := errors.New("")
 
 		o.FlagFunc("h", func() error {
 			usage()
-			os.Exit(0)
-			panic("unreachable")
+			return terminate
 		})
 		o.Alias("h", "help")
 
 		o.FlagFunc("list-keys", func() error {
 			listKeys(keymap, LinuxKeys)
-			os.Exit(0)
-			panic("unreachable")
+			return terminate
 		})
 
 		o.FlagFunc("list-x-keys", func() error {
 			listKeys(keymap, XKeys)
-			os.Exit(0)
-			panic("unreachable")
+			return terminate
 		})
 
 		o.FlagFunc("version", func() error {
 			fmt.Println(Version)
-			os.Exit(0)
-			panic("unreachable")
+			return terminate
 		})
 
 		err := o.Parse(true, os.Args[1:])
+		if err == terminate {
+			return 0
+		}
 		if err != nil {
-			fatal(err.Error())
+			inform(err.Error())
+			return 1
 		}
 		if len(o.Args()) > 0 {
-			fatal("there should be no arguments, commands are read from stdin")
+			inform("there should be no arguments, commands are read from stdin")
+			return 1
 		}
 	}
 
@@ -273,20 +276,23 @@ func main() {
 	}
 	keyboard, err := uinput.CreateKeyboard("/dev/uinput", keyboardName)
 	if err != nil {
-		fatal(err.Error())
+		inform(err.Error())
+		return 1
 	}
 	defer keyboard.Close()
 
 	const precision = 10000
 	touchpad, err := uinput.CreateTouchPad("/dev/uinput", []byte("dotool absolute pointer"), 0, precision, 0, precision)
 	if err != nil {
-		fatal(err.Error())
+		inform(err.Error())
+		return 1
 	}
 	defer touchpad.Close()
 
 	mouse, err := uinput.CreateMouse("/dev/uinput", []byte("dotool relative pointer"))
 	if err != nil {
-		fatal(err.Error())
+		inform(err.Error())
+		return 1
 	}
 	defer mouse.Close()
 
@@ -480,6 +486,12 @@ func main() {
 		}
 	}
 	if sc.Err() != nil {
-		fatal(sc.Err().Error())
+		inform(sc.Err().Error())
+		return 1
 	}
+	return 0
+}
+
+func main() {
+	os.Exit(mainish())
 }
