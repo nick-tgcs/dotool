@@ -61,7 +61,7 @@ func log(err error) {
 
 type Chord struct {
 	Super, AltGr, Ctrl, Alt, Shift bool
-	Key int
+	Key                            int
 
 	level uint32 // just for initKeys
 }
@@ -94,7 +94,7 @@ func parseChord(keymap *xkb.Keymap, chord string) (Chord, error) {
 		}
 	}
 
-	for i := 0; i < len(keys) - 1; i++ {
+	for i := 0; i < len(keys)-1; i++ {
 		switch strings.ToLower(keys[i]) {
 		case "super":
 			c.Super = true
@@ -174,7 +174,6 @@ func (c *Chord) String() string {
 	return sb.String()
 }
 
-
 func listKeys(keymap *xkb.Keymap, keys map[string]Chord) {
 	var margin int
 	for code := 1; code < 256; code++ {
@@ -197,7 +196,7 @@ func cutWord(s, word string) (string, bool) {
 	if s == word {
 		return "", true
 	}
-	if strings.HasPrefix(s, word + " ") || strings.HasPrefix(s, word + "\t") {
+	if strings.HasPrefix(s, word+" ") || strings.HasPrefix(s, word+"\t") {
 		return s[len(word)+1:], true
 	}
 	return "", false
@@ -291,10 +290,10 @@ func main() {
 	}
 	defer mouse.Close()
 
-	keydelay := time.Duration(2)*time.Millisecond
-	keyhold := time.Duration(8)*time.Millisecond
-	typedelay := time.Duration(2)*time.Millisecond
-	typehold := time.Duration(8)*time.Millisecond
+	keydelay := time.Duration(2) * time.Millisecond
+	keyhold := time.Duration(8) * time.Millisecond
+	typedelay := time.Duration(2) * time.Millisecond
+	typehold := time.Duration(8) * time.Millisecond
 
 	sc := bufio.NewScanner(os.Stdin)
 	for sc.Scan() {
@@ -333,17 +332,17 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "keydelay"); ok {
 			var d float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &d)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &d)
 			if err == nil {
-				keydelay = time.Duration(d)*time.Millisecond
+				keydelay = time.Duration(d) * time.Millisecond
 			} else {
 				warn("invalid delay: " + sc.Text())
 			}
 		} else if s, ok := cutWord(text, "keyhold"); ok {
 			var d float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &d)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &d)
 			if err == nil {
-				keyhold = time.Duration(d)*time.Millisecond
+				keyhold = time.Duration(d) * time.Millisecond
 			} else {
 				warn("invalid hold time: " + sc.Text())
 			}
@@ -371,17 +370,17 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "typedelay"); ok {
 			var d float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &d)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &d)
 			if err == nil {
-				typedelay = time.Duration(d)*time.Millisecond
+				typedelay = time.Duration(d) * time.Millisecond
 			} else {
 				warn("invalid delay: " + sc.Text())
 			}
 		} else if s, ok := cutWord(text, "typehold"); ok {
 			var d float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &d)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &d)
 			if err == nil {
-				typehold = time.Duration(d)*time.Millisecond
+				typehold = time.Duration(d) * time.Millisecond
 			} else {
 				warn("invalid hold time: " + sc.Text())
 			}
@@ -426,7 +425,7 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "wheel"); ok {
 			var n float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &n)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &n)
 			if err == nil {
 				log(mouse.Wheel(false, int32(n)))
 			} else {
@@ -434,7 +433,7 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "hwheel"); ok {
 			var n float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &n)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &n)
 			if err == nil {
 				log(mouse.Wheel(true, int32(n)))
 			} else {
@@ -442,7 +441,7 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "scroll"); ok {
 			var n float64
-			_, err := fmt.Sscanf(s + "\n", "%f\n", &n)
+			_, err := fmt.Sscanf(s+"\n", "%f\n", &n)
 			if err == nil {
 				log(mouse.Wheel(false, int32(-n)))
 			} else {
@@ -450,14 +449,14 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "mouseto"); ok {
 			var x, y float64
-			_, err := fmt.Sscanf(s + "\n", "%f %f\n", &x, &y)
+			_, err := fmt.Sscanf(s+"\n", "%f %f\n", &x, &y)
 			if err == nil {
 				if x < 0.0 || x > 1.0 || y < 0.0 || y > 1.0 {
 					warn("clamping percentages between 0.0 and 1.0: " + sc.Text())
 					x = math.Max(0, math.Min(x, 1.0))
 					y = math.Min(0, math.Min(y, 1.0))
 				}
-				x, y := int32(x * float64(precision)), int32(y * float64(precision))
+				x, y := int32(x*float64(precision)), int32(y*float64(precision))
 				err := touchpad.MoveTo(x, y)
 				if err != nil {
 					warn(err.Error())
@@ -467,7 +466,7 @@ func main() {
 			}
 		} else if s, ok := cutWord(text, "mousemove"); ok {
 			var x, y float64
-			_, err := fmt.Sscanf(s + "\n", "%f %f\n", &x, &y)
+			_, err := fmt.Sscanf(s+"\n", "%f %f\n", &x, &y)
 			if err == nil {
 				err := mouse.Move(int32(x), int32(y))
 				if err != nil {
