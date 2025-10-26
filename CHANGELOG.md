@@ -2,6 +2,13 @@
 
 Notable changes to dotool will be documented in this file.
 
+## [1.6](https://git.sr.ht/~geb/dotool/refs/1.6)
+
+### Changed
+
+- click now has a minuscule delay so multi-clicks are more robust.
+- uinput udev rule MODE 0660 -> 0620, because only write is necessary.
+
 ## [1.5](https://git.sr.ht/~geb/dotool/refs/1.5)
 
 ### Fixed
