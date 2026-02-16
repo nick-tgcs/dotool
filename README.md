@@ -16,7 +16,7 @@ and potentially other platforms.
 
 ## Install From Source
 
-With `go`, `libxkbcommon-dev` and `scdoc` installed, run:
+With `gcc` (or equivalent), `go`, `libxkbcommon-dev` and `scdoc` installed, run:
 
     ./build.sh && sudo ./build.sh install
 
